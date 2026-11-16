@@ -94,7 +94,7 @@ namespace cat
 		*/
 		T remaining() const
 		{
-			return std::max<T>(m_duration - elapsed(), 0.);
+			return std::max<T>(m_duration - stopwatch<T>::elapsed(), 0.);
 		}
 		T duration() const
 		{
@@ -102,11 +102,11 @@ namespace cat
 		}
 		bool done() const
 		{
-			return elapsed() >= m_duration;
+			return stopwatch<T>::elapsed() >= m_duration;
 		}
 		int times_done() const
 		{
-			return static_cast<int>(elapsed() / m_duration);
+			return static_cast<int>(stopwatch<T>::elapsed() / m_duration);
 		}
 
 	private:
@@ -168,7 +168,7 @@ namespace cat
 			assert(m_duration != 0.f && "timer::modulo_get() is invalid for duration 0");
 
 			int amount{ times_done() };
-			m_elapsed_time -= m_duration * amount;
+			mstopwatch<T>::m_elapsed_time -= m_duration * amount;
 			return amount;
 		}
 		/*
@@ -178,7 +178,7 @@ namespace cat
 		{
 			if (done())
 			{
-				m_elapsed_time -= m_duration;
+				mstopwatch<T>::m_elapsed_time -= m_duration;
 				return true;
 			}
 
@@ -187,7 +187,7 @@ namespace cat
 
 		T remaining() const
 		{
-			return std::max<T>(m_duration - m_elapsed_time, 0.);
+			return std::max<T>(m_duration - mstopwatch<T>::m_elapsed_time, 0.);
 		}
 		T duration() const
 		{
@@ -195,11 +195,11 @@ namespace cat
 		}
 		bool done() const
 		{
-			return m_elapsed_time >= m_duration;
+			return mstopwatch<T>::m_elapsed_time >= m_duration;
 		}
 		int times_done() const
 		{
-			return static_cast<int>(m_elapsed_time / m_duration);
+			return static_cast<int>(mstopwatch<T>::m_elapsed_time / m_duration);
 		}
 
 	private:
