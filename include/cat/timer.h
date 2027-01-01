@@ -71,7 +71,6 @@ namespace cat
 		T m_elapsed_time{ 0.f };
 		bool m_running{ false };
 	};
-
 	template<std::floating_point T = float>
 	class timer final : public stopwatch<T>
 	{
@@ -124,14 +123,45 @@ namespace cat
 		*/
 		void update(T delta_time)
 		{
-			m_elapsed_time += delta_time;
+			if (m_running)
+			{
+				m_elapsed_time += delta_time;
+			}
 		}
 		/*
-		Sets elapsed time to 0
+		Resets stopwatch and stops timing
 		*/
 		void reset()
 		{
 			m_elapsed_time = 0.f;
+			m_running = false;
+		}
+		/*
+		Resets stopwatch and starts timing
+		*/
+		void start()
+		{
+			m_elapsed_time = 0.f;
+			m_running = true;
+		}
+		/*
+		Stops timing
+		*/
+		void stop()
+		{
+			m_running = false;
+		}
+		/*
+		Resumes timing
+		*/
+		void resume()
+		{
+			m_running = true;
+		}
+
+		bool running() const
+		{
+			return m_running;
 		}
 
 		T elapsed() const
@@ -141,8 +171,8 @@ namespace cat
 
 	protected:
 		T m_elapsed_time{ 0.f };
+		bool m_running{ false };
 	};
-
 	template<std::floating_point T = float>
 	class mtimer final : public mstopwatch<T>
 	{

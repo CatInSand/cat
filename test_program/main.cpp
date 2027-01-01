@@ -2,6 +2,8 @@
 #include <vector>
 #include <format>
 #include <algorithm>
+#include <thread>
+using namespace std::chrono_literals;
 
 #include "cat/test.h"
 #include "cat/algorithm.h"
@@ -9,6 +11,8 @@
 #include "cat/pointer.h"
 #include "cat/math.h"
 #include "cat/timer.h"
+
+constexpr float EPSILON{ 0.000001f };
 
 struct TestLists
 {
@@ -335,9 +339,40 @@ CATTEST(Pointers, StickyPointerTest)
 		throw std::runtime_error("ref_ptr's from same sticky_ptr do not point to same data");
 }
 
+void WasteTime()
+{
+	static int a[]{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+	// Generate 10! permutations:
+	while (std::ranges::next_permutation(a).found) {}
+}
+
 CATTEST(Timer, TimerTest)
 {
-	constexpr float EPSILON{ 0.000001f };
+	cat::timer<float> timer{ 1.f };
+	timer.start();
+	float startElapsed{ timer.elapsed() };
+
+	std::this_thread::sleep_for(0.5s);
+	WasteTime();
+
+	if(startElapsed >= timer.elapsed())
+		throw std::runtime_error("elapsed time went down");
+
+	float elapsed{ timer.elapsed() };
+	float remaining{ timer.remaining() };
+	float duration{ timer.duration() };
+	constexpr float DURATION_EPSILON{ 0.01f };
+
+	if(remaining > 0.f)
+		if(elapsed + remaining < duration - DURATION_EPSILON || elapsed + remaining > duration + DURATION_EPSILON)
+			throw std::runtime_error("elapsed and remaining time don't add up to duration");
+}
+CATTEST(Timer, StopwatchTest)
+{
+	throw std::runtime_error("test to be implemented");
+}
+CATTEST(Timer, ManualTimerTest)
+{
 	float deltaTime{ 1.f / 60.f };
 	float duration{ 1.f };
 
@@ -373,6 +408,10 @@ CATTEST(Timer, TimerTest)
 		mtimer.update(deltaTime);
 		remaining -= deltaTime;
 	}
+}
+CATTEST(Timer, ManualStopwatchTest)
+{
+	throw std::runtime_error("test to be implemented");
 }
 
 int main()
