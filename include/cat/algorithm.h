@@ -317,7 +317,7 @@ namespace cat
 	}
 
 	/*
-	Find the first all elements that satisfy the predicate
+	Find all elements that satisfy the predicate
 	*/
 	template<class ForwardIt, class UnaryPred>
 	constexpr std::vector<ForwardIt> find_all_if(ForwardIt first, ForwardIt last, const UnaryPred& pred)
