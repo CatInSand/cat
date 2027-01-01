@@ -179,6 +179,11 @@ namespace cat
 			w *= size.x;
 			h *= size.y;
 		}
+		void scale_to(T scale)
+		{
+			w = scale;
+			h = scale;
+		}
 		void scale_to(tsize2<T> size)
 		{
 			w = size.x;
