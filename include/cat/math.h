@@ -7,10 +7,12 @@
 namespace cat
 {
 	template<typename T>
-	concept number = std::is_integral<T>::value || std::is_floating_point<T>::value;
+	concept number = std::integral<T> || std::floating_point<T>;
 
 	template<typename T>
-		requires number<T>
+	concept signed_number = number<T> && std::is_signed_v<T>;
+	template<typename T>
+		requires signed_number<T>
 	struct tvec2 final
 	{
 		T x{};
@@ -118,27 +120,27 @@ namespace cat
 	};
 
 	template<typename T>
-		requires number<T>
+		requires signed_number<T>
 	const tvec2<T> tvec2<T>::unit_x{ 1, 0 };
 	template<typename T>
-		requires number<T>
+		requires signed_number<T>
 	const tvec2<T> tvec2<T>::unit_y{ 0, 1 };
 	template<typename T>
-		requires number<T>
+		requires signed_number<T>
 	const tvec2<T> tvec2<T>::zero{ 0, 0 };
 
 	using vec2 = tvec2<float>;
 	using ivec2 = tvec2<int>;
 
 	template<typename T>
-		requires number<T>
+		requires signed_number<T>
 	using tsize2 = tvec2<T>;
 
 	using size2 = tsize2<float>;
 	using isize2 = tsize2<int>;
 
 	template<typename T>
-		requires number<T>
+		requires signed_number<T>
 	struct trect final
 	{
 		T x;
