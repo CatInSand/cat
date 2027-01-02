@@ -1,12 +1,18 @@
 #include <iostream>
 #include <vector>
 #include <format>
+#include <algorithm>
+#include <thread>
+using namespace std::chrono_literals;
 
 #include "cat/test.h"
 #include "cat/algorithm.h"
 #include "cat/hash.h"
 #include "cat/pointer.h"
 #include "cat/math.h"
+#include "cat/timer.h"
+
+constexpr float EPSILON{ 0.000001f };
 
 struct TestLists
 {
@@ -331,6 +337,73 @@ CATTEST(Pointers, StickyPointerTest)
 		throw std::runtime_error("ref_ptr's from same sticky_ptr are not equal");
 	if (referencePointer.get() != secondReferencePointer.get())
 		throw std::runtime_error("ref_ptr's from same sticky_ptr do not point to same data");
+}
+
+CATTEST(Timer, TimerTest)
+{
+	cat::timer<float> timer{ 1.f };
+	timer.start();
+	float startElapsed{ timer.elapsed() };
+
+	std::this_thread::sleep_for(0.5s);
+
+	if(startElapsed >= timer.elapsed())
+		throw std::runtime_error("elapsed time didn't go up");
+
+	float elapsed{ timer.elapsed() };
+	float remaining{ timer.remaining() };
+	float duration{ timer.duration() };
+	constexpr float DURATION_EPSILON{ 0.01f };
+
+	if(remaining > 0.f)
+		if(elapsed + remaining < duration - DURATION_EPSILON || elapsed + remaining > duration + DURATION_EPSILON)
+			throw std::runtime_error("elapsed and remaining time don't add up to duration");
+}
+CATTEST(Timer, StopwatchTest)
+{
+	throw std::runtime_error("test to be implemented");
+}
+CATTEST(Timer, ManualTimerTest)
+{
+	float deltaTime{ 1.f / 60.f };
+	float duration{ 1.f };
+
+	cat::mtimer mtimer{ duration };
+
+	while (!mtimer.done())
+	{
+		mtimer.update(deltaTime);
+	}
+
+	if(mtimer.elapsed() < duration || mtimer.elapsed() > duration + deltaTime)
+		throw std::runtime_error("timer done at wrong elapsed_time");
+
+	if(!mtimer.decrement_get())
+		throw std::runtime_error("decrement_get did not return true while done");
+	if(mtimer.elapsed() < 0.f || mtimer.elapsed() > deltaTime)
+		throw std::runtime_error("decrement_get did not decrement correctly");
+
+	mtimer.reset();
+	mtimer.update(10.5f);
+	if(mtimer.modulo_get() != 10.f)
+		throw std::runtime_error("modulo_get returned wrong number");
+	if(mtimer.elapsed() < 0.5f - EPSILON || mtimer.elapsed() > 0.5f + EPSILON)
+		throw std::runtime_error("modulo_get applied modulo incorrectly");
+
+	mtimer.reset();
+	float remaining{ 1.f };
+	while (!mtimer.done())
+	{
+		if (mtimer.remaining() < remaining - EPSILON || mtimer.remaining() > remaining + EPSILON)
+			throw std::runtime_error("remaining time incorrect");
+
+		mtimer.update(deltaTime);
+		remaining -= deltaTime;
+	}
+}
+CATTEST(Timer, ManualStopwatchTest)
+{
+	throw std::runtime_error("test to be implemented");
 }
 
 int main()
