@@ -339,13 +339,6 @@ CATTEST(Pointers, StickyPointerTest)
 		throw std::runtime_error("ref_ptr's from same sticky_ptr do not point to same data");
 }
 
-void WasteTime()
-{
-	static int a[]{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-	// Generate 10! permutations:
-	while (std::ranges::next_permutation(a).found) {}
-}
-
 CATTEST(Timer, TimerTest)
 {
 	cat::timer<float> timer{ 1.f };
@@ -353,10 +346,9 @@ CATTEST(Timer, TimerTest)
 	float startElapsed{ timer.elapsed() };
 
 	std::this_thread::sleep_for(0.5s);
-	WasteTime();
 
 	if(startElapsed >= timer.elapsed())
-		throw std::runtime_error("elapsed time went down");
+		throw std::runtime_error("elapsed time didn't go up");
 
 	float elapsed{ timer.elapsed() };
 	float remaining{ timer.remaining() };
