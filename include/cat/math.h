@@ -160,6 +160,10 @@ namespace cat
 		{
 			return cat::tvec2<T>{ x + w / 2, y + h / 2 };
 		}
+		T area() const
+		{
+			return x * y;
+		}
 
 		void move(tvec2<T> vec)
 		{
