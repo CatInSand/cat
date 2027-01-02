@@ -11,6 +11,19 @@ namespace cat
 
 	template<typename T>
 	concept signed_number = number<T> && std::is_signed_v<T>;
+	
+	template<typename T>
+		requires signed_number<T>
+	bool equal_within(T value1, T value2, T epsilon)
+	{
+		T difference{ value1 - value2 };
+
+		if (difference >= 0)
+			return difference <= epsilon;
+		else
+			return -difference <= epsilon;
+	}
+
 	template<typename T>
 		requires signed_number<T>
 	struct tvec2 final
